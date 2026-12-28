@@ -2,7 +2,7 @@
  * In a browser: opens the print window, where "Save as PDF" is one of the printers.
  * expo-print would print the whole page there, so the invoice gets its own hidden frame.
  */
-export async function savePdf(html: string): Promise<void> {
+export async function savePdf(html: string, _name: string): Promise<void> {
   const frame = document.createElement('iframe');
   frame.title = 'Invoice to print';
   frame.style.cssText = 'position:fixed;width:0;height:0;border:0';

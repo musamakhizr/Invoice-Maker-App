@@ -2,11 +2,11 @@
   "expo": {
     "name": "Invoice Maker",
     "slug": "invoice-maker",
-    "version": "1.0.0",
+    "version": "2.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
-    "backgroundColor": "#eef1ff",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#3b3bf5",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.portfolioapps.invoicemaker"
@@ -24,7 +24,20 @@
     "plugins": [
       "expo-font",
       "expo-sqlite",
-      "expo-sharing"
-    ]
+      "expo-router",
+      "expo-sharing",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/android-icon-foreground.png",
+          "imageWidth": 220,
+          "backgroundColor": "#3b3bf5"
+        }
+      ]
+    ],
+    "scheme": "invoicemaker",
+    "experiments": {
+      "typedRoutes": true
+    }
   }
 }

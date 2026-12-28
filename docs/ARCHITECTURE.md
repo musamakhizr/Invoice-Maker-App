@@ -6,11 +6,13 @@ One app on one phone. There is no server.
 
 ```
 mobile/
-  App.tsx            fonts, database and first screen
-  src/domain/        the rules and sums, as plain functions with tests
+  src/app/           the pages and tabs (Expo Router), one short file for each address
+  src/brand.ts       name and colours of the app
+  src/store.ts       the data for all screens, and one queue for changes
+  src/domain/        sums, states, months and messages: plain functions with tests
   src/data/          reads and writes the database
   src/features/      the screens and their parts
-  src/ui/            buttons, fields and cards in the look of the app
+  src/kit/           colours, motion and components, the same in all my apps
   src/pdf/           the printed page
 ```
 
@@ -32,9 +34,21 @@ features  ->  data  ->  domain
 
 A client named `<b>` must appear as text and never as code.
 
-### Two screens without a navigation library
+### An invoice is a copy, not a link
 
-A list and an editor need one piece of state. A router pays off from about the third screen.
+An invoice keeps the names, addresses and the way to pay as text. If a client moves or the shop gets a new name, old invoices still say what was sent. `client_id` only connects them for the sums, and becomes empty when the client is deleted.
+
+### The state is worked out, not stored
+
+Only `paid_on` is saved. Late, open and not finished follow from the days and the content, so an invoice becomes late at midnight without anybody changing it.
+
+### The editor saves by itself
+
+A call in between or an empty battery must not cost an invoice. So there is no “Save” for the whole invoice, and the row exists from the first moment. A new one that is left empty is thrown away again. Each small form still has its own “Save”, so half a number never lands in an invoice.
+
+### “Start” deletes examples, never invoices
+
+The database remembers whether it holds nothing but the invented examples. Someone who comes from version 1 sees the welcome pages too, and keeps everything.
 
 ### Two files for one job: `savePdf.ts` and `savePdf.web.ts`
 
@@ -42,11 +56,19 @@ In a browser expo-print prints the page on screen. The web file prints only the 
 
 ### SQLite on the phone, and a queue for writes
 
-The database enforces its own limits with CHECK and UNIQUE, so wrong data cannot get in. `useWriteQueue` runs one write after another and keeps a failure for the screen to show.
+The database enforces its own limits with CHECK and UNIQUE, so wrong data cannot get in. The store runs one change after another. If one fails, a message says so and the screen shows what is really saved.
 
-### The look is part of the app
+### One kit for all screens
 
-The files in `src/ui` are small and belong to this app alone. A shared library would tie projects together that have nothing else in common.
+`src/kit` has the colours, motion, buttons, sheets, charts, the welcome pages and the settings. It is developed in a project of its own and copied into the app, so this repository works alone. Nothing in the kit knows this app: colours come from `src/brand.ts`. Every pair of text and background colour is tested for a contrast of 4.5 to 1, in the light and the dark theme.
+
+### Motion explains, it does not decorate
+
+A sheet follows the finger, a new row fades in, a bar grows to its value. Movement runs on the UI thread with Reanimated and takes about a quarter of a second. When the phone asks for less motion, there is less motion.
+
+### A backup is a plain file
+
+The settings can save all tables as one JSON file and bring them back. The file names the app and the version of the database. A file of another app or of a newer version is refused before anything is changed, and restoring is one transaction: everything or nothing.
 
 ## Changing the database
 
